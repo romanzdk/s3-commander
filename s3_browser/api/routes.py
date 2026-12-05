@@ -72,6 +72,8 @@ def move_objects(body: MoveCopyBody) -> dict:
             else:
                 s3_client.move_object(body.src_bucket, src_key, body.dst_bucket, dst_key)
         return {"status": "ok"}
+    except s3_client.PathOverlapError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 
@@ -89,6 +91,8 @@ def copy_objects(body: MoveCopyBody) -> dict:
             else:
                 s3_client.copy_object(body.src_bucket, src_key, body.dst_bucket, dst_key)
         return {"status": "ok"}
+    except s3_client.PathOverlapError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 
